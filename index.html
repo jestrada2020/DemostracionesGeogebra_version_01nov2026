@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGebra PINCEL · Evaluación 01 — Demostraciones Constructivas</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%231e3a8a'/%3E%3Cpath d='M18 7L9 28h18L18 7z' fill='none' stroke='%2360a5fa' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='19.5' r='4.5' fill='none' stroke='%2334d399' stroke-width='2'/%3E%3C/svg%3E">
+
+    <!-- KaTeX local (funciona sin conexión para fórmulas y notación euclidiana) -->
+    <link rel="stylesheet" href="lib/katex/katex.min.css">
+    <script src="lib/katex/katex.min.js"></script>
+    <script src="lib/katex/contrib/auto-render.min.js"></script>
+
+    <!-- GeoGebra Apps API (requiere conexión a geogebra.org) -->
+    <script async src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ================= BARRA SUPERIOR ================= -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+                    <rect width="36" height="36" rx="9" fill="#1e3a8a"/>
+                    <path d="M18 7L9 28h18L18 7z" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="18" cy="19.5" r="4.5" stroke="#34d399" stroke-width="2" stroke-dasharray="2.5 2"/>
+                    <path d="M23 11l5-2-2 5-3-3z" fill="#fbbf24"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>GeoGebra <span class="accent">PINCEL</span> <span class="badge-eval">Evaluación 01</span></h1>
+                <p class="brand-sub">Demostraciones Constructivas · <em>Geometría Euclidiana</em> (Yam Lecum)</p>
+            </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Secciones principales">
+            <button type="button" class="nav-tab active" data-view="evaluacion">
+                <span class="tab-icon" aria-hidden="true">🧭</span> Evaluación 01
+            </button>
+            <button type="button" class="nav-tab" data-view="laboratorio">
+                <span class="tab-icon" aria-hidden="true">📐</span> Laboratorio del Libro
+            </button>
+            <button type="button" class="nav-tab" data-view="referencia">
+                <span class="tab-icon" aria-hidden="true">📖</span> Axiomas y Métodos
+            </button>
+            <button type="button" class="nav-tab" data-view="resultados">
+                <span class="tab-icon" aria-hidden="true">📊</span> Resultados
+            </button>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" id="btn-open-axioms-drawer" class="btn btn-outline-light" title="Consultar axiomas y teoremas citables sin salir de la construcción">
+                📚 Axiomas (I1–P)
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= CONTENIDO PRINCIPAL ================= -->
+    <main class="app-main">
+        <!-- ===== VISTA DE TRABAJO COMPARTIDA (GEOGEBRA + PINCEL + PANEL DERECHO) ===== -->
+        <section id="workspace-view" class="workspace-grid">
+            <!-- COLUMNA IZQUIERDA: LIENZO GEOGEBRA + CAPA PINCEL -->
+            <div class="stage-column">
+                <div class="card stage-card">
+                    <!-- Barra superior: Selector GeoGebra ↔ Pincel + Herramientas Pincel -->
+                    <div class="pincel-toolbar" role="toolbar" aria-label="Herramientas de GeoGebra y Pincel">
+                        <div class="mode-switch" role="group" aria-label="Modo de interacción">
+                            <button type="button" id="btn-mode-ggb" class="mode-btn active" title="Interactuar y construir en GeoGebra (Atajo: Alt+G)">
+                                📐 Construir (GeoGebra)
+                            </button>
+                            <button type="button" id="btn-mode-pincel" class="mode-btn" title="Trazar anotaciones auxiliares sobre GeoGebra (Atajo: Alt+P)">
+                                🎨 Pincel (Anotar)
+                            </button>
+                        </div>
+
+                        <div id="pincel-controls" class="pincel-controls">
+                            <div class="tool-group" role="group" aria-label="Herramientas de trazo">
+                                <button type="button" class="tool-btn active" data-pincel-tool="brush" title="Pincel libre">✏️</button>
+                                <button type="button" class="tool-btn" data-pincel-tool="highlighter" title="Resaltador translúcido de ángulos y áreas">🖍️</button>
+                                <button type="button" class="tool-btn" data-pincel-tool="dashedLine" title="Línea auxiliar punteada">┄</button>
+                                <button type="button" class="tool-btn" data-pincel-tool="arrow" title="Flecha de inferencia">↗</button>
+                                <button type="button" class="tool-btn" data-pincel-tool="circle" title="Arco / circunferencia auxiliar">◯</button>
+                                <button type="button" class="tool-btn" data-pincel-tool="eraser" title="Borrador (solo capa Pincel)">🧹</button>
+                            </div>
+
+                            <div class="color-group" role="group" aria-label="Colores geométricos">
+                                <button type="button" class="color-dot active" data-color="#dc2626" style="background:#dc2626" title="Rojo — Tesis"></button>
+                                <button type="button" class="color-dot" data-color="#2563eb" style="background:#2563eb" title="Azul — Hipótesis"></button>
+                                <button type="button" class="color-dot" data-color="#10b981" style="background:#10b981" title="Verde — Trazo auxiliar"></button>
+                                <button type="button" class="color-dot" data-color="#d97706" style="background:#d97706" title="Ámbar — Ángulos/Congruencia"></button>
+                                <button type="button" class="color-dot" data-color="#7c3aed" style="background:#7c3aed" title="Violeta — Triángulos"></button>
+                                <button type="button" class="color-dot" data-color="#0f172a" style="background:#0f172a" title="Negro — Anotaciones"></button>
+                            </div>
+
+                            <div class="size-group" title="Grosor del pincel">
+                                <label for="pincel-size" class="sr-only">Grosor</label>
+                                <input type="range" id="pincel-size" min="2" max="12" value="4">
+                            </div>
+
+                            <div class="action-group">
+                                <button type="button" id="btn-pincel-undo" class="icon-btn" title="Deshacer trazo">↩</button>
+                                <button type="button" id="btn-pincel-redo" class="icon-btn" title="Rehacer trazo">↪</button>
+                                <button type="button" id="btn-pincel-toggle-vis" class="icon-btn" title="Mostrar u ocultar capa Pincel">👁️</button>
+                                <button type="button" id="btn-pincel-clear" class="icon-btn danger" title="Borrar todos los trazos del Pincel">🗑️</button>
+                            </div>
+                        </div>
+
+                        <div class="stage-utilities">
+                            <button type="button" id="btn-ggb-axes" class="util-btn" title="Mostrar/ocultar ejes">Ejes</button>
+                            <button type="button" id="btn-ggb-grid" class="util-btn active" title="Mostrar/ocultar cuadrícula">Malla</button>
+                            <button type="button" id="btn-ggb-reset" class="util-btn" title="Reiniciar construcción actual">↺ Reiniciar</button>
+                            <button type="button" id="btn-export-png" class="util-btn primary" title="Descargar imagen combinada (GeoGebra + Pincel)">📸 Capturar</button>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor del Applet GeoGebra + Canvas Pincel superpuesto -->
+                    <div id="stage-viewport" class="stage-viewport">
+                        <div id="ggb-container" class="ggb-container">
+                            <div class="ggb-loading">
+                                <div class="spinner"></div>
+                                <p>Cargando GeoGebra Geometría…</p>
+                            </div>
+                        </div>
+                        <canvas id="pincel-canvas" class="pincel-canvas" aria-label="Lienzo de anotación Pincel sobre GeoGebra"></canvas>
+                        <div id="stage-mode-pill" class="stage-mode-pill mode-ggb">
+                            📐 Modo GeoGebra · Construye o arrastra puntos
+                        </div>
+                    </div>
+
+                    <!-- Barra inferior del lienzo: cambia entre Evaluación y Laboratorio -->
+                    <div id="eval-verify-bar" class="stage-footer">
+                        <div class="verify-actions">
+                            <button type="button" id="btn-verify-ggb" class="btn btn-emerald">
+                                ✓ Verificar construcción en GeoGebra
+                            </button>
+                            <button type="button" id="btn-show-hint" class="btn btn-soft">
+                                💡 Pista GeoGebra
+                            </button>
+                            <button type="button" id="btn-load-guide" class="btn btn-amber" title="Disponible en modo Práctica Guiada">
+                                ✨ Ver construcción guía
+                            </button>
+                            <div class="height-controls" title="Ajustar altura del lienzo">
+                                <button type="button" id="btn-height-down" class="icon-btn" aria-label="Reducir altura">−</button>
+                                <button type="button" id="btn-height-up" class="icon-btn" aria-label="Aumentar altura">+</button>
+                            </div>
+                        </div>
+                        <div id="ggb-hint-box" class="hint-box hidden"></div>
+                        <div id="ggb-verify-results" class="verify-results"></div>
+                    </div>
+
+                    <div id="lab-playback-bar" class="stage-footer hidden">
+                        <div class="playback-row">
+                            <div class="playback-controls">
+                                <button type="button" id="btn-step-start" class="btn btn-soft" title="Solo hipótesis">⏮ Hipótesis</button>
+                                <button type="button" id="btn-step-prev" class="btn btn-soft">◀ Anterior</button>
+                                <span id="lab-step-indicator" class="step-indicator">Paso 0 / 0</span>
+                                <button type="button" id="btn-step-next" class="btn btn-primary">Siguiente paso ▶</button>
+                                <button type="button" id="btn-step-all" class="btn btn-emerald">⏭ Completa</button>
+                            </div>
+                            <div id="lab-dynamic-metrics" class="dynamic-metrics" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: PANEL DE EVALUACIÓN O LABORATORIO -->
+            <div class="panel-column">
+                <!-- ===== PANEL: EVALUACIÓN 01 ===== -->
+                <div id="panel-evaluacion" class="panel-content">
+                    <!-- Ficha del estudiante y selector de modalidad -->
+                    <div class="card student-card">
+                        <div class="student-row">
+                            <div class="input-group">
+                                <label for="student-name">Estudiante</label>
+                                <input type="text" id="student-name" placeholder="Nombre completo">
+                            </div>
+                            <div class="input-group small">
+                                <label for="student-id">Código / ID</label>
+                                <input type="text" id="student-id" placeholder="Ej. 2026-01">
+                            </div>
+                            <div class="input-group small">
+                                <label for="eval-mode-select">Modalidad</label>
+                                <select id="eval-mode-select">
+                                    <option value="practica">Práctica guiada</option>
+                                    <option value="examen">Examen evaluativo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="eval-progress-header">
+                            <span id="eval-progress-text" class="progress-text">Progreso: 0 / 40 retos</span>
+                            <span id="eval-live-score" class="live-score-pill">Puntaje: 0 / 400 pts</span>
+                        </div>
+                        <div id="eval-chapter-pills" class="chapter-pills" aria-label="Filtrar retos por capítulo"></div>
+                        <div id="challenge-pills" class="challenge-pills" role="tablist" aria-label="Retos de la Evaluación 01"></div>
+                    </div>
+
+                    <!-- Tarjeta del reto actual -->
+                    <div id="challenge-card" class="card detail-card">
+                        <!-- Renderizado dinámicamente por app.js -->
+                    </div>
+                </div>
+
+                <!-- ===== PANEL: LABORATORIO DEL LIBRO ===== -->
+                <div id="panel-laboratorio" class="panel-content hidden">
+                    <div class="card lab-selector-card">
+                        <div class="chapter-pills" id="lab-chapter-pills"></div>
+                        <div class="theorem-picker-row">
+                            <label for="lab-theorem-select">Teorema constructivo:</label>
+                            <select id="lab-theorem-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="theorem-detail-card" class="card detail-card">
+                        <!-- Renderizado dinámicamente por app.js -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VISTA: REFERENCIA DEL LIBRO (CAPÍTULOS 1 A 4) ===== -->
+        <section id="referencia-view" class="full-view hidden">
+            <div class="view-header">
+                <h2>📖 Lógica y Axiomas del Libro</h2>
+                <p>Resumen operativo de la Parte I de <em>Demostraciones en geometría euclidiana con los métodos de la lógica</em> (Proyecto Yam Lecum). Toda demostración solo puede citar axiomas, definiciones y teoremas ya demostrados.</p>
+            </div>
+            <div id="referencia-content" class="reference-layout"></div>
+        </section>
+
+        <!-- ===== VISTA: RESULTADOS Y EXPORTACIÓN ===== -->
+        <section id="resultados-view" class="full-view hidden">
+            <div id="resultados-content"></div>
+        </section>
+    </main>
+
+    <!-- ================= DRAWER LATERAL: CONSULTA RÁPIDA DE AXIOMAS ================= -->
+    <aside id="axioms-drawer" class="drawer hidden" aria-label="Consulta rápida de axiomas y métodos">
+        <div class="drawer-backdrop" id="axioms-drawer-backdrop"></div>
+        <div class="drawer-panel">
+            <div class="drawer-header">
+                <h3>📚 Base Citable (Cap. 2 y 3)</h3>
+                <button type="button" id="btn-close-axioms-drawer" class="icon-btn" aria-label="Cerrar panel">✕</button>
+            </div>
+            <div class="drawer-tabs">
+                <button type="button" class="drawer-tab active" data-drawer-tab="axiomas">Axiomas (11)</button>
+                <button type="button" class="drawer-tab" data-drawer-tab="metodos">Métodos (10)</button>
+                <button type="button" class="drawer-tab" data-drawer-tab="definiciones">Definiciones</button>
+            </div>
+            <div id="drawer-body" class="drawer-body"></div>
+        </div>
+    </aside>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Scripts de datos y lógica -->
+    <script src="js/data/axiomas.js"></script>
+    <script src="js/data/teoremas.js"></script>
+    <script src="js/data/evaluacion01.js"></script>
+    <script src="js/pincel.js"></script>
+    <script src="js/geogebraManager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
