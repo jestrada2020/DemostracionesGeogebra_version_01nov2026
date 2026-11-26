@@ -1,0 +1,2 @@
+# DemostracionesGeogebra_version_01nov2026
+App para demostrar
