@@ -1,8 +1,9 @@
 /*
- * Controlador principal de GeoGebra PINCEL · Evaluación 01
+ * Controlador principal de GeoGebra PINCEL · Evaluación 01 + 02
  * Integra:
- *   - Evaluación Constructiva 01 (10 retos verificables en GeoGebra + tabla en dos columnas)
- *   - Laboratorio del Libro (16 teoremas constructivos paso a paso con verificación dinámica)
+ *   - Evaluación Constructiva (160 retos verificables en GeoGebra + tabla en dos columnas:
+ *     E1–E40 de la Evaluación 01 y E41–E160 de la Evaluación 02, Caps. 5 a 13 del libro)
+ *   - Laboratorio del Libro (25 teoremas constructivos paso a paso con verificación dinámica)
  *   - Capa Pincel sobre GeoGebra con persistencia por contexto y captura combinada
  *   - Base de Referencia (Capítulos 1 a 4: Axiomas, Métodos, Reglas de Inferencia, Protocolo Yam Lecum)
  *   - Resultados detallados con exportación a PDF (impresión), CSV y JSON
@@ -12,7 +13,10 @@
 
     const { AXIOMAS, METODOS, REGLAS_INFERENCIA, PROTOCOLO_YAM_LECUM, DEFINICIONES } = window.LibroAxiomas;
     const { CAPITULOS, TEOREMAS_CONSTRUCTIVOS } = window.LibroTeoremas;
-    const { RETOS, TITULO, FUENTE } = window.Evaluacion01Data;
+    const { RETOS: RETOS_01, TITULO, FUENTE } = window.Evaluacion01Data;
+    const RETOS = RETOS_01.concat(window.Evaluacion02Data ? window.Evaluacion02Data.RETOS : []);
+    const SUBTEMAS = (window.Evaluacion02Data && window.Evaluacion02Data.SUBTEMAS) || {};
+    const getSubtema = (r) => SUBTEMAS[r.id] || 'General';
 
     const METODO_BY_SIGLA = Object.fromEntries(METODOS.map((m) => [m.sigla, m]));
     const CAP_BY_ID = Object.fromEntries(CAPITULOS.map((c) => [c.id, c]));
@@ -22,7 +26,8 @@
         activeView: 'evaluacion',     // evaluacion | laboratorio | referencia | resultados
         evalMode: 'practica',         // practica | examen
         evalSubmitted: false,
-        evalChapterFilter: 'all',     // all | cap5..cap9
+        evalChapterFilter: 'all',     // all | cap5..cap13
+        evalSubFilter: 'all',         // all | subtema del capítulo seleccionado
         currentChallengeIdx: 0,
         evalData: {},                 // id -> { ggbResult, selectedMethod, proofAnswers, proofChecked, evidenceDataUrl, usedGuide }
         labChapterFilter: 'all',
@@ -317,6 +322,7 @@
             chapBar.querySelectorAll('[data-eval-chap]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     state.evalChapterFilter = btn.dataset.evalChap;
+                    state.evalSubFilter = 'all';
                     const visible = RETOS
                         .map((r, i) => ({ r, i }))
                         .filter(({ r }) => state.evalChapterFilter === 'all' || r.capitulo === state.evalChapterFilter);
@@ -329,15 +335,56 @@
             });
         }
 
+        // Subpestañas temáticas del capítulo seleccionado
+        const subBar = $('eval-sub-pills');
+        if (subBar) {
+            if (state.evalChapterFilter === 'all') {
+                subBar.innerHTML = '';
+                subBar.classList.add('hidden');
+            } else {
+                subBar.classList.remove('hidden');
+                const subtemas = [];
+                RETOS.filter((r) => r.capitulo === state.evalChapterFilter).forEach((r) => {
+                    const s = getSubtema(r);
+                    if (!subtemas.includes(s)) subtemas.push(s);
+                });
+                const pills = [{ id: 'all', label: `Todos (${RETOS.filter((r) => r.capitulo === state.evalChapterFilter).length})` }]
+                    .concat(subtemas.map((s) => ({
+                        id: s,
+                        label: `${s} (${RETOS.filter((r) => r.capitulo === state.evalChapterFilter && getSubtema(r) === s).length})`
+                    })));
+                subBar.innerHTML = pills.map((p) => `
+                    <button type="button" class="chap-pill sub-pill ${state.evalSubFilter === p.id ? 'active' : ''}" data-eval-sub="${escapeHtml(p.id)}">
+                        ${escapeHtml(p.label)}
+                    </button>
+                `).join('');
+                subBar.querySelectorAll('[data-eval-sub]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.evalSubFilter = btn.dataset.evalSub;
+                        const visible = RETOS
+                            .map((r, i) => ({ r, i }))
+                            .filter(({ r }) => (state.evalChapterFilter === 'all' || r.capitulo === state.evalChapterFilter) &&
+                                (state.evalSubFilter === 'all' || getSubtema(r) === state.evalSubFilter));
+                        if (visible.length && !visible.some(({ i }) => i === state.currentChallengeIdx)) {
+                            selectChallenge(visible[0].i);
+                        } else {
+                            renderChallengePills();
+                        }
+                    });
+                });
+            }
+        }
+
         const container = $('challenge-pills');
         container.innerHTML = RETOS.map((r, idx) => {
             if (state.evalChapterFilter !== 'all' && r.capitulo !== state.evalChapterFilter) return '';
+            if (state.evalSubFilter !== 'all' && getSubtema(r) !== state.evalSubFilter) return '';
             const s = scoreChallenge(r);
             const classes = ['challenge-pill'];
             if (idx === state.currentChallengeIdx) classes.push('active');
             if (s.isComplete) classes.push('done');
             else if (s.hasAnyWork) classes.push('partial');
-            return `<button type="button" class="${classes.join(' ')}" data-idx="${idx}" title="Reto ${r.numero}: ${escapeHtml(r.titulo)} (${escapeHtml(r.refLibro)})">${r.id}</button>`;
+            return `<button type="button" class="${classes.join(' ')}" data-idx="${idx}" title="Reto ${r.numero}: ${escapeHtml(r.titulo)} (${escapeHtml(r.refLibro)}) · ${escapeHtml(getSubtema(r))}">${r.id}</button>`;
         }).join('');
 
         container.querySelectorAll('.challenge-pill').forEach((btn) => {
@@ -452,6 +499,7 @@
                 <div class="badge-group">
                     <span class="tag tag-ref">Reto ${challenge.numero} de ${RETOS.length} · ${escapeHtml(challenge.refLibro)}</span>
                     <span class="tag tag-method">${cap ? escapeHtml(cap.seccion + ' ' + cap.titulo) : ''}</span>
+                    <span class="tag tag-sub">🏷️ ${escapeHtml(getSubtema(challenge))}</span>
                 </div>
                 ${scoreBadgeHtml}
             </div>
@@ -505,7 +553,7 @@
                         ${state.evalMode === 'practica' ? '✓ Comprobar demostración' : '💾 Guardar respuestas'}
                     </button>
                     <button type="button" id="btn-finish-eval" class="btn btn-emerald">
-                        📊 Finalizar Evaluación 01
+                        📊 Finalizar Evaluación
                     </button>
                 </div>
                 <div style="display:flex;gap:0.4rem;">
@@ -562,7 +610,7 @@
             state.evalSubmitted = true;
             updateHeaderScore();
             switchView('resultados');
-            showToast('Evaluación 01 finalizada. Puedes exportar o imprimir tu reporte.');
+            showToast('Evaluación finalizada. Puedes exportar o imprimir tu reporte.');
         });
 
         $('btn-prev-challenge').addEventListener('click', () => selectChallenge(state.currentChallengeIdx - 1));
@@ -733,7 +781,7 @@
                     💡 Arrastra los puntos base en GeoGebra para comprobar invarianza dinámica (Paso 5).
                 </span>
                 <button type="button" id="btn-go-eval-from-lab" class="btn btn-primary">
-                    🧭 Ir a Evaluación 01 →
+                    🧭 Ir a la Evaluación →
                 </button>
             </div>
         `;

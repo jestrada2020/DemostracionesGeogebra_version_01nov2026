@@ -740,6 +740,28 @@ html, body {
     color: #fff;
 }
 
+/* Subpestañas temáticas dentro de un capítulo */
+.sub-pills {
+    margin-top: -0.35rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--border-strong);
+}
+.sub-pill {
+    font-size: 0.7rem;
+    padding: 0.18rem 0.55rem;
+    background: #f8fafc;
+}
+.sub-pill.active {
+    background: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+    color: #fff;
+}
+.tag-sub {
+    background: #ede9fe;
+    color: #5b21b6;
+    border: 1px solid #ddd6fe;
+}
+
 .theorem-picker-row {
     display: flex;
     align-items: center;

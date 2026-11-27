@@ -409,6 +409,95 @@
                     return add(A1, scale(d1, t));
                 }
 
+                case 'circumcenter': {
+                    const A = pt(spec.a), B = pt(spec.b), C = pt(spec.c);
+                    if (!A || !B || !C) return null;
+                    const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+                    if (Math.abs(d) < 1e-9) return null;
+                    const a2 = A.x * A.x + A.y * A.y;
+                    const b2 = B.x * B.x + B.y * B.y;
+                    const c2 = C.x * C.x + C.y * C.y;
+                    return {
+                        x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+                        y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d
+                    };
+                }
+
+                case 'centroid': {
+                    const A = pt(spec.a), B = pt(spec.b), C = pt(spec.c);
+                    if (!A || !B || !C) return null;
+                    return { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+                }
+
+                case 'incenter': {
+                    const A = pt(spec.a), B = pt(spec.b), C = pt(spec.c);
+                    if (!A || !B || !C) return null;
+                    const a = len(sub(B, C));
+                    const b = len(sub(A, C));
+                    const c = len(sub(A, B));
+                    const p = a + b + c;
+                    if (p < 1e-9) return null;
+                    return {
+                        x: (a * A.x + b * B.x + c * C.x) / p,
+                        y: (a * A.y + b * B.y + c * C.y) / p
+                    };
+                }
+
+                case 'orthocenter': {
+                    const A = pt(spec.a), B = pt(spec.b), C = pt(spec.c);
+                    if (!A || !B || !C) return null;
+                    const O = this.resolveTargetPoint({ kind: 'circumcenter', a: spec.a, b: spec.b, c: spec.c });
+                    if (!O) return null;
+                    return { x: A.x + B.x + C.x - 2 * O.x, y: A.y + B.y + C.y - 2 * O.y };
+                }
+
+                case 'circleCircle': {
+                    // Intersección de la circunferencia (c1, radio |c1-r1|) con (c2, radio |c2-r2|);
+                    // 'which' (1|2) elige una de las dos intersecciones.
+                    const O1 = pt(spec.c1), R1 = pt(spec.r1), O2 = pt(spec.c2), R2 = pt(spec.r2);
+                    if (!O1 || !R1 || !O2 || !R2) return null;
+                    const r1 = len(sub(R1, O1));
+                    const r2 = len(sub(R2, O2));
+                    const d = len(sub(O2, O1));
+                    if (d < 1e-9 || d > r1 + r2 + 1e-9 || d < Math.abs(r1 - r2) - 1e-9) return null;
+                    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+                    const h = Math.sqrt(Math.max(r1 * r1 - a * a, 0));
+                    const u = norm(sub(O2, O1));
+                    const base = add(O1, scale(u, a));
+                    const perp = { x: -u.y, y: u.x };
+                    const sign = spec.which === 2 ? -1 : 1;
+                    return add(base, scale(perp, sign * h));
+                }
+
+                case 'rotatedPoint': {
+                    // Imagen de 'through' al rotar el vector center→through un ángulo angleDeg (antihorario, grados).
+                    const O = pt(spec.center), T = pt(spec.through);
+                    if (!O || !T) return null;
+                    const rad = (spec.angleDeg || 0) * Math.PI / 180;
+                    const v = sub(T, O);
+                    const cs = Math.cos(rad), sn = Math.sin(rad);
+                    return {
+                        x: O.x + v.x * cs - v.y * sn,
+                        y: O.y + v.x * sn + v.y * cs
+                    };
+                }
+
+                case 'tangentPoint': {
+                    // Punto de tangencia desde un punto exterior P a la circunferencia de
+                    // centro O y radio |O - on|; 'which' (1|2) elige una de las dos tangentes.
+                    const O = pt(spec.center), R = pt(spec.on), P = pt(spec.external);
+                    if (!O || !R || !P) return null;
+                    const r = len(sub(R, O));
+                    const op = sub(P, O);
+                    const d2 = op.x * op.x + op.y * op.y;
+                    if (d2 <= r * r + 1e-9) return null;
+                    const base = scale(op, (r * r) / d2);
+                    const perp = { x: -op.y, y: op.x };
+                    const h = (r * Math.sqrt(d2 - r * r)) / d2;
+                    const sign = spec.which === 2 ? -1 : 1;
+                    return add(O, add(base, scale(perp, sign * h)));
+                }
+
                 default:
                     return null;
             }

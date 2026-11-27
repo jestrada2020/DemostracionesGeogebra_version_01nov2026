@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoGebra PINCEL · Evaluación 01 — Demostraciones Constructivas</title>
+    <title>GeoGebra PINCEL · Evaluaciones 01+02 — Demostraciones Constructivas</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%231e3a8a'/%3E%3Cpath d='M18 7L9 28h18L18 7z' fill='none' stroke='%2360a5fa' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='19.5' r='4.5' fill='none' stroke='%2334d399' stroke-width='2'/%3E%3C/svg%3E">
 
     <!-- KaTeX local (funciona sin conexión para fórmulas y notación euclidiana) -->
@@ -29,14 +29,14 @@
                 </svg>
             </div>
             <div class="brand-text">
-                <h1>GeoGebra <span class="accent">PINCEL</span> <span class="badge-eval">Evaluación 01</span></h1>
+                <h1>GeoGebra <span class="accent">PINCEL</span> <span class="badge-eval">Evaluaciones 01+02</span></h1>
                 <p class="brand-sub">Demostraciones Constructivas · <em>Geometría Euclidiana</em> (Yam Lecum)</p>
             </div>
         </div>
 
         <nav class="main-nav" aria-label="Secciones principales">
             <button type="button" class="nav-tab active" data-view="evaluacion">
-                <span class="tab-icon" aria-hidden="true">🧭</span> Evaluación 01
+                <span class="tab-icon" aria-hidden="true">🧭</span> Evaluación (160 retos)
             </button>
             <button type="button" class="nav-tab" data-view="laboratorio">
                 <span class="tab-icon" aria-hidden="true">📐</span> Laboratorio del Libro
@@ -188,10 +188,11 @@
                             </div>
                         </div>
                         <div class="eval-progress-header">
-                            <span id="eval-progress-text" class="progress-text">Progreso: 0 / 40 retos</span>
-                            <span id="eval-live-score" class="live-score-pill">Puntaje: 0 / 400 pts</span>
+                            <span id="eval-progress-text" class="progress-text">Progreso: 0 / 160 retos</span>
+                            <span id="eval-live-score" class="live-score-pill">Puntaje: 0 / 1600 pts</span>
                         </div>
                         <div id="eval-chapter-pills" class="chapter-pills" aria-label="Filtrar retos por capítulo"></div>
+                        <div id="eval-sub-pills" class="chapter-pills sub-pills hidden" aria-label="Filtrar retos por tema dentro del capítulo"></div>
                         <div id="challenge-pills" class="challenge-pills" role="tablist" aria-label="Retos de la Evaluación 01"></div>
                     </div>
 
@@ -257,6 +258,7 @@
     <script src="js/data/axiomas.js"></script>
     <script src="js/data/teoremas.js"></script>
     <script src="js/data/evaluacion01.js"></script>
+    <script src="js/data/evaluacion02.js"></script>
     <script src="js/pincel.js"></script>
     <script src="js/geogebraManager.js"></script>
     <script src="js/app.js"></script>

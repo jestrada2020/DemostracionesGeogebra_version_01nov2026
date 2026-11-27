@@ -15,7 +15,11 @@
         { id: 'cap6', numero: 6, seccion: '§2', titulo: 'Congruencia de triángulos', color: '#7c3aed' },
         { id: 'cap7', numero: 7, seccion: '§3', titulo: 'Desigualdades en el triángulo', color: '#d97706' },
         { id: 'cap8', numero: 8, seccion: '§4', titulo: 'Paralelismo', color: '#059669' },
-        { id: 'cap9', numero: 9, seccion: '§5', titulo: 'Cuadriláteros', color: '#dc2626' }
+        { id: 'cap9', numero: 9, seccion: '§5', titulo: 'Cuadriláteros', color: '#dc2626' },
+        { id: 'cap10', numero: 10, seccion: '§6', titulo: 'Circunferencia', color: '#0891b2' },
+        { id: 'cap11', numero: 11, seccion: '§7', titulo: 'Semejanza', color: '#65a30d' },
+        { id: 'cap12', numero: 12, seccion: '§8', titulo: 'Áreas', color: '#c026d3' },
+        { id: 'cap13', numero: 13, seccion: '§9', titulo: 'Puntos notables', color: '#ea580c' }
     ];
 
     const TEOREMAS_CONSTRUCTIVOS = [
